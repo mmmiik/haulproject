@@ -1,0 +1,18 @@
+.page {
+  position: relative;
+  container-type: inline-size;
+  /* Lo que se sale (la escena desplazada durante la pausa) no alarga la página. */
+  overflow: clip;
+  /* Altura de las letras de HAUL (el título ocupa 10 de 12 columnas). */
+  --th: calc(100cqw * 10 / 12 * var(--hero-title-ratio, 0.2));
+  /* Línea gruesa: un poco por debajo de la base de las letras. */
+  --nav-top: calc(var(--th) * 1.08);
+  --nav-thick: 3px;
+  --nav-h: clamp(44px, 3.6cqw, 64px);
+}
+
+/* El Hero sube hasta arriba del todo: la línea va en el flujo (para poder ser
+   sticky) pero no empuja la composición. */
+.hero {
+  margin-top: calc(-1 * (var(--nav-top) + var(--nav-thick) + var(--nav-h)));
+}

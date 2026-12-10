@@ -1,0 +1,165 @@
+/* ---------- Fase 1: líneas que se dibujan ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  --stagger: 70ms;
+}
+
+/* Líneas finísimas de pantalla completa: crecen desde su centro. */
+.stage [data-line] {
+  animation-duration: var(--t-slow);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+.stage [data-line="v"] {
+  animation-name: drawY;
+}
+.stage [data-line="h"] {
+  animation-name: drawX;
+}
+
+@keyframes drawY {
+  from { transform: scaleY(0); }
+}
+@keyframes drawX {
+  from { transform: scaleX(0); }
+}
+
+/* ---------- Rejilla central de 10 celdas (2 × 5) ---------- */
+
+.cells {
+  --cell: clamp(44px, 8vw, 128px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cell) * 5);
+  height: calc(var(--cell) * 2);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* Contorno hecho con líneas de 1 px (sin bordes), que se dibujan después
+   de las de pantalla completa. */
+.cells [data-line] {
+  position: absolute;
+  z-index: 5;
+  opacity: calc(1 - var(--f, 0) * 2);
+  background: var(--line-strong);
+  animation-duration: var(--t-base);
+  animation-delay: calc(400ms + var(--i) * 45ms);
+}
+.cells [data-line="h"] {
+  left: 0;
+  right: 0;
+  height: var(--hair);
+}
+.cells [data-line="v"] {
+  top: 0;
+  bottom: 0;
+  width: var(--hair);
+}
+
+/* ---------- Relleno de celdas ---------- */
+
+.fill {
+  position: absolute;
+  left: calc(var(--cell) * var(--col));
+  top: calc(var(--cell) * var(--row));
+  width: var(--cell);
+  height: var(--cell);
+  transition: clip-path var(--t-fast) var(--ease-out);
+
+  /* Plegado: cada celda va en línea recta hacia su cuadrado del logo
+     (--dx, --dy, --s, en celdas), sin giros ni curvas. */
+  translate:
+    calc(var(--cell) * var(--dx) * var(--f, 0))
+    calc(var(--cell) * var(--dy) * var(--f, 0));
+  scale: calc(1 + (var(--s) - 1) * var(--f, 0));
+}
+/* Orden de capas del logo: claro debajo, oscuro encima, rojo arriba. */
+.fill[data-color="paper"] {
+  z-index: 1;
+  background: var(--haul-paper);
+  box-shadow: inset 0 0 0 1px rgb(26 26 26 / calc(0.25 * (1 - var(--f, 0))));
+}
+.fill[data-color="ink"] { z-index: 2; background: var(--haul-ink); }
+/* El rojo viaja por encima de todo y aterriza como el cruce: el logo se
+   forma de una vez, sin que el rojo aparezca desde detrás. */
+.fill[data-color="red"] { z-index: 3; background: var(--haul-red); }
+
+/* Rectángulo del cruce: invisible, solo sirve de referencia para la salida
+   (las celdas rojas ya aterrizan exactamente aquí). */
+.cross {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--cell) * var(--x));
+  top: calc(var(--cell) * var(--y));
+  width: calc(var(--cell) * var(--w));
+  height: calc(var(--cell) * var(--w));
+  visibility: hidden;
+}
+
+/* El contador se desvanece durante el plegado. */
+.fadeOut { opacity: calc(1 - var(--f, 0) * 2); }
+
+/* Estado inicial: recortado hacia el lado de entrada. */
+.fill[data-from="left"]   { clip-path: inset(0 100% 0 0); }
+.fill[data-from="right"]  { clip-path: inset(0 0 0 100%); }
+.fill[data-from="top"]    { clip-path: inset(0 0 100% 0); }
+.fill[data-from="bottom"] { clip-path: inset(100% 0 0 0); }
+.fill[data-from="center"] { clip-path: inset(50%); }
+.fill[data-on] { clip-path: inset(0); }
+
+/* ---------- Salida: del logo al Hero ---------- */
+
+/* Al salir, la escena de la intro se oculta y se ve el Hero, que crece desde
+   el logo (lo anima JS sobre las propias capas del Hero). */
+[data-phase="settle"] .stage { visibility: hidden; }
+
+/* ---------- Pies y máscara de línea ---------- */
+
+.foot {
+  position: absolute;
+  bottom: 20px;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--haul-ink);
+}
+/* Frase de carga, centrada justo encima de la rejilla. */
+.phrase {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--cell) - 32px);
+  translate: -50% 0;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--haul-ink);
+  white-space: nowrap;
+  --cell: clamp(44px, 8vw, 128px); /* mismo tamaño de celda que .cells */
+}
+
+.footCenter {
+  left: 50%;
+  translate: -50% 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El texto sube desde debajo de su propia línea. */
+.mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+}
+.mask > * {
+  display: inline-block;
+  animation: rise var(--t-base) var(--ease-out) both;
+  animation-delay: var(--d, 600ms);
+}
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+}

@@ -82,6 +82,32 @@
     --sidebar-ring: oklch(0.709 0.01 56.259);
 }
 
+/* Tokens de Haul (intro y animaciones). Separados de los de shadcn. */
+:root {
+    --haul-ink: #1a1a1a;
+    --haul-paper: #f7f7f5;
+    --haul-red: #e10600;
+    --haul-bg: #e9e9e6;
+
+    --ease-out: cubic-bezier(.25, 1, .5, 1);
+    --t-fast: .3s;
+    --t-base: .5s;
+    --t-slow: .8s;
+
+    --hair: 1.5px; /* grosor de las líneas finísimas */
+    --line: rgb(26 26 26 / .08);
+    --line-strong: rgb(26 26 26 / .25);
+}
+
+/* Intro: oculta si ya se vio (lo decide un script en línea antes del primer pintado)
+   y bloquea el scroll mientras está en marcha, sin depender de la hidratación. */
+.haul-intro[data-state="done"] {
+    display: none;
+}
+html:has(.haul-intro[data-state="running"]) {
+    overflow: hidden;
+}
+
 .dark {
     --background: oklch(0.147 0.004 49.25);
     --foreground: oklch(0.985 0.001 106.423);
@@ -125,5 +151,8 @@
     }
   html {
     @apply font-sans;
+    /* Reserva el hueco de la barra de scroll: al bloquear/desbloquear el scroll
+       (intro) el ancho no cambia y la composición no salta. */
+    scrollbar-gutter: stable;
     }
 }

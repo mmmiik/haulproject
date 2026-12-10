@@ -1,15 +1,44 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import favicon from "@/lib/img/logo/favicon.svg"
+import appleIcon from "@/lib/img/logo/app-icon-180.png"
+import ogImage from "@/lib/img/logo/og-image.png"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+// Una sola familia (variable): un único archivo de fuente, precargado y autoalojado.
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+// URL pública del sitio (para canonical y Open Graph). Defínela en .env al desplegar.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: "Haul — diez objetos cada semana",
+  description:
+    "Haul es una edición semanal con una selección de diez objetos. Descubre la edición de esta semana.",
+  alternates: { canonical: "/" },
+  icons: {
+    icon: [{ url: favicon.src, type: "image/svg+xml" }],
+    apple: [{ url: appleIcon.src, sizes: "180x180" }],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Haul",
+    locale: "es_ES",
+    url: "/",
+    title: "Haul — diez objetos cada semana",
+    description: "Una edición semanal con una selección de diez objetos.",
+    images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: "Haul" }],
+  },
+  twitter: { card: "summary_large_image" },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#e9e9e6",
+}
 
 export default function RootLayout({
   children,
@@ -18,9 +47,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={cn("antialiased", "font-sans", inter.variable)}
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>

@@ -1,0 +1,76 @@
+/* Capa de la escena: cubre toda la página (coordenadas de página) y recorta lo
+   que se sale (las líneas inclinadas), sin crear barra de scroll horizontal.
+   Durante la pausa, JS la desplaza hacia abajo lo mismo que el scroll. */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Líneas infinitas, del mismo color que las de fondo. JS las coloca (centradas
+   en un punto y giradas) solo con transform. */
+.line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--hair);
+  background: var(--line);
+  transform-origin: 50% 50%;
+}
+
+/* Frase: grotesca grande, peso normal, interletraje apretado e interlineado
+   cerrado; alineada a la derecha contra la línea izquierda. */
+.phrase {
+  position: absolute;
+  margin: 0;
+  width: max-content;
+  font-size: clamp(48px, 8.4vw, 200px);
+  font-weight: 450;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-align: right;
+  color: var(--haul-ink);
+  pointer-events: auto;
+}
+
+/* Cada línea de la frase, en su máscara (con aire para los descendentes). */
+.mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.mask > span {
+  display: block;
+}
+
+/* Triángulo rojo: un plano a toda la página recortado con clip-path. */
+.triangle {
+  position: absolute;
+  inset: 0;
+  background: var(--haul-red);
+  visibility: hidden;
+}
+
+/* Línea de corte: horizontal, de borde a borde. Se abre desde el centro al
+   aparecer; su altura (translate) la pone JS. */
+.cut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hair);
+  background: var(--line-strong);
+  scale: 0 1;
+  transition: scale 320ms var(--ease-out);
+}
+[data-cutting] .cut {
+  scale: 1 1;
+}
+
+/* Las letras que pisa el triángulo. */
+.phraseOnRed {
+  color: var(--haul-paper);
+}

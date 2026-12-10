@@ -1,5 +1,6 @@
 "use client"
 
+import HairlineGrid from "@/components/intro/HairlineGrid"
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 
 const TEXT = "H A U L"
@@ -17,10 +18,27 @@ const RED = "#e10600" // rojo intenso
 
 // Cuadrado A: claro, 1244 × 769 (proporción áurea), una columna a la derecha del centro.
 // Centrado en vertical respecto al B: sobresale lo mismo por arriba que por abajo.
-const A: Rect = { w: 1244, h: 769, shift: 1, overlap: 0, centerOn: "b", trimRight: 80, bg: PAPER, ink: RED }
+const A: Rect = {
+  w: 1244,
+  h: 769,
+  shift: 1,
+  overlap: 0,
+  centerOn: "b",
+  trimRight: 80,
+  bg: PAPER,
+  ink: RED,
+}
 // Cuadrado B: oscuro, 1024 × 633 (proporción áurea), una columna a la izquierda del centro
 // (dos columnas a la izquierda del A). Su borde superior queda a la mitad de la H.
-const B = { w: 1024, h: 633, shift: -1, overlap: "h-middle" as const, nudge: -3.5, bg: INK, ink: PAPER }
+const B = {
+  w: 1024,
+  h: 633,
+  shift: -1,
+  overlap: "h-middle" as const,
+  nudge: -3.5,
+  bg: INK,
+  ink: PAPER,
+}
 // Zona donde se cruzan A y B.
 const AB = { bg: RED, ink: INK }
 
@@ -29,10 +47,21 @@ const AB = { bg: RED, ink: INK }
 // nudge: ajuste fino en px de diseño (negativo = más arriba).
 // trimRight: recorta el cuadrado por la derecha sin mover su borde izquierdo.
 // centerOn: nombre de otro cuadrado con el que se centra en vertical (ignora overlap y nudge).
-type Rect = { w: number; h: number; shift: number; overlap: number | "h-middle"; nudge?: number; trimRight?: number; centerOn?: string; bg: string; ink: string }
+type Rect = {
+  w: number
+  h: number
+  shift: number
+  overlap: number | "h-middle"
+  nudge?: number
+  trimRight?: number
+  centerOn?: string
+  bg: string
+  ink: string
+}
 
 // hMid: mitad de la H, como fracción de la altura del título
 type Box = { x: number; y: number; w: number; h: number; hMid: number }
+type LayerName = "a" | "b" | "ab"
 
 function Title({ box, font }: { box: Box; font: string }) {
   return (
@@ -53,44 +82,49 @@ function Title({ box, font }: { box: Box; font: string }) {
   )
 }
 
-// Una zona recortada con su color de fondo y una copia del título alineada
-// al píxel con el original, pintada en otro color.
+// Una capa de color del tamaño de la sección, recortada (clip-path) a su rectángulo,
+// con una copia del título en la misma posición que el original pintada en otro color.
+// Al ir recortada (y no movida), la intro puede hacerla crecer desde el logo y las
+// letras se ven siempre encima y del color correcto.
 function Layer({
-  left,
-  top,
-  width,
-  height,
+  name,
+  clip,
   bg,
   ink,
   box,
   font,
 }: {
-  left: string
-  top: string
-  width: string
-  height: string
+  name: LayerName
+  clip: string
   bg: string
   ink: string
-  box: Box | null
-  font: string | null
+  box: Box
+  font: string
 }) {
   return (
-    <div className="absolute overflow-hidden" style={{ left, top, width, height, background: bg }}>
-      {box && font && (
-        <div
-          className="absolute w-(--title-w)"
-          style={{
-            left: `calc(var(--title-left) - ${left})`,
-            top: `calc(${top} * -1)`,
-            color: ink,
-          }}
-        >
-          <Title box={box} font={font} />
-        </div>
-      )}
+    <div
+      data-layer={name}
+      className="absolute inset-0"
+      style={{ background: bg, clipPath: clip }}
+    >
+      <div
+        className="absolute top-0 left-(--title-left) w-(--title-w)"
+        style={{
+          color: ink,
+          // Se queda quieto aunque su capa suba, y se borra igual que el título.
+          transform: "translateY(var(--rise, 0px))",
+          clipPath: "inset(0 0 var(--erase-bottom, 0px) 0)",
+        }}
+      >
+        <Title box={box} font={font} />
+      </div>
     </div>
   )
 }
+
+// clip-path que deja ver solo el rectángulo de las variables --{name}-*.
+const clipVars = (n: string) =>
+  `inset(var(--${n}-top) calc(100% - var(--${n}-right)) calc(100% - var(--${n}-bottom)) var(--${n}-left))`
 
 export default function Hero() {
   const ref = useRef<HTMLHeadingElement>(null)
@@ -111,17 +145,45 @@ export default function Hero() {
       ctx.font = spec
       const m = ctx.measureText(TEXT)
       const h = ctx.measureText("H")
-      setFont(family)
-      setBox({
+      const next = {
         x: -m.actualBoundingBoxLeft,
         y: -m.actualBoundingBoxAscent,
         w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
         h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
         hMid:
-          (m.actualBoundingBoxAscent - h.actualBoundingBoxAscent +
+          (m.actualBoundingBoxAscent -
+            h.actualBoundingBoxAscent +
             (h.actualBoundingBoxAscent + h.actualBoundingBoxDescent) / 2) /
           (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent),
-      })
+      }
+      setFont(family)
+      setBox(next)
+      // Publica la proporción del título para que otras capas (las líneas finísimas)
+      // usen la altura de las letras como medida.
+      const root = document.documentElement.style
+      root.setProperty("--hero-title-ratio", String(next.h / next.w))
+      root.setProperty("--hero-h-mid", String(next.hMid))
+      // Bordes de letra para que las líneas de fondo cuadren con ellas
+      // (fracción del ancho del título): H izq., H der., U izq., L der.
+      const edge = (i: number, side: "left" | "right") => {
+        const adv = ctx.measureText(TEXT.slice(0, i)).width
+        const g = ctx.measureText(TEXT[i])
+        const x =
+          side === "left"
+            ? adv - g.actualBoundingBoxLeft
+            : adv + g.actualBoundingBoxRight
+        return (x - next.x) / next.w
+      }
+      const edges = [
+        edge(0, "left"),
+        edge(0, "right"),
+        edge(TEXT.indexOf("U"), "left"),
+        edge(TEXT.length - 1, "right"),
+      ]
+      edges.forEach((f, i) => root.setProperty(`--hero-v${i}`, f.toFixed(5)))
+      // Aviso para quien dependa de estas medidas (la escena de scroll).
+      document.documentElement.dataset.heroMeasured = "1"
+      window.dispatchEvent(new Event("haul:hero-measured"))
     })
   }, [])
 
@@ -155,52 +217,85 @@ export default function Hero() {
     "--ab-top": "max(var(--a-top), var(--b-top))",
     "--ab-w": "max(0px, min(var(--a-right), var(--b-right)) - var(--ab-left))",
     "--ab-h": "max(0px, min(var(--a-bottom), var(--b-bottom)) - var(--ab-top))",
+    "--ab-right": "calc(var(--ab-left) + var(--ab-w))",
+    "--ab-bottom": "calc(var(--ab-top) + var(--ab-h))",
   } as CSSProperties
 
-  return (
-    <section
-      className="relative h-svh w-full overflow-hidden [container-type:inline-size]"
-      style={vars}
-    >
-      <h1
-        ref={ref}
-        aria-label="HAUL"
-        className="absolute top-0 left-(--title-left) m-0 w-(--title-w) leading-none"
-        style={{ color: INK }}
-      >
-        {box && font && <Title box={box} font={font} />}
-      </h1>
+  const ready = box && font
 
-      <Layer
-        left="var(--a-left)"
-        top="var(--a-top)"
-        width="var(--a-w)"
-        height="var(--a-h)"
-        bg={A.bg}
-        ink={A.ink}
-        box={box}
-        font={font}
-      />
-      <Layer
-        left="var(--b-left)"
-        top="var(--b-top)"
-        width="var(--b-w)"
-        height="var(--b-h)"
-        bg={B.bg}
-        ink={B.ink}
-        box={box}
-        font={font}
-      />
-      <Layer
-        left="var(--ab-left)"
-        top="var(--ab-top)"
-        width="var(--ab-w)"
-        height="var(--ab-h)"
-        bg={AB.bg}
-        ink={AB.ink}
-        box={box}
-        font={font}
-      />
+  return (
+    <section className="relative h-svh w-full overflow-hidden">
+      {/* Líneas finísimas de fondo (las mismas de la intro, que se quedan).
+          Se pintan con el título ya medido para no moverse después (CLS). */}
+      {/* Las verticales de fuera (H izq. y L der.) no van aquí: son infinitas y
+          las dibuja la escena de scroll (components/Scene.tsx). */}
+      {ready && <HairlineGrid position="absolute" omit={[0, 3]} />}
+
+      <div
+        className="[container-type:inline-size] absolute inset-0"
+        style={vars}
+      >
+        {/* El texto real va en el HTML del servidor (SEO); el SVG es solo dibujo. */}
+        <h1
+          ref={ref}
+          data-hero-title
+          className="absolute top-0 left-(--title-left) m-0 w-(--title-w) leading-none"
+          style={{ color: INK, clipPath: "inset(0 0 var(--erase-bottom, 0px) 0)" }}
+        >
+          <span className="sr-only">HAUL</span>
+          {ready && <Title box={box} font={font} />}
+        </h1>
+
+        {/* Los rectángulos dependen de la medida del título: se pintan solo cuando
+            ya está medida, en su sitio final, para no provocar saltos (CLS). */}
+        {ready && (
+          <>
+            {/* Cajas invisibles con la posición de reposo de cada rectángulo:
+                las usa la intro para medir. */}
+            {(["a", "b", "ab"] as const).map((n) => (
+              <div
+                key={n}
+                data-hero={n}
+                className="invisible absolute"
+                style={{
+                  left: `var(--${n}-left)`,
+                  top: `var(--${n}-top)`,
+                  width: `var(--${n}-w)`,
+                  height: `var(--${n}-h)`,
+                }}
+              />
+            ))}
+            {/* Envoltorio que la escena recorta: la línea inclinada borra los
+                rectángulos a su paso. */}
+            <div data-erase className="absolute inset-0">
+              <Layer
+                name="a"
+                clip={clipVars("a")}
+                bg={A.bg}
+                ink={A.ink}
+                box={box}
+                font={font}
+              />
+              <Layer
+                name="b"
+                clip={clipVars("b")}
+                bg={B.bg}
+                ink={B.ink}
+                box={box}
+                font={font}
+              />
+              <Layer
+                name="ab"
+                clip={clipVars("ab")}
+                bg={AB.bg}
+                ink={AB.ink}
+                box={box}
+                font={font}
+              />
+            </div>
+          </>
+        )}
+      </div>
     </section>
   )
 }
