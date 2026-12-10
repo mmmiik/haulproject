@@ -7,12 +7,36 @@ Historial (del más reciente al más antiguo):
 
 | Commit | Mensaje | Qué es |
 |---|---|---|
-| *(posterior)* | `Móvil: rectángulos a pantalla completa, escena sin pausas en táctil, URL en Vercel` | **sección M** |
+| *(siguiente)* | `PageSpeed 100 e Is Agentic: CSS en línea, navegadores modernos, Markdown para agentes` | **sección P** |
+| `e150a30` | `Móvil: rectángulos a pantalla completa, escena sin pausas en táctil, URL en Vercel` | **sección M** |
 | `acb3da7` | `Revert "Landing para la entrega…"` | **sección 0**: deshace `5cc35f2` |
 | `5cc35f2` | `Landing para la entrega: SEO, agentes, propuesta de valor y CTA` | sección 1 (**revertido**) |
 | `b0ffaa4` | Paso 8 (móvil, accesibilidad, CLS) y documento de contexto | sección 2 |
 | `4c80e5c` | Intro animada, navbar sticky y escena de scroll | sección 3 |
 | `f367de9` | Diseño (sketch) inicial de la primera pantalla | del autor |
+
+---
+
+## P. PageSpeed 100 e Is Agentic (sin cambios visuales)
+
+Motivo: PageSpeed daba 99 en Rendimiento (CSS que bloquea, JS antiguo, JS sin usar) e
+Is Agentic 53/100. Revertir entero: `git revert <hash>`. Por partes:
+
+| Archivo | Cambio | Antes / cómo deshacer |
+|---|---|---|
+| `next.config.ts` | `experimental.inlineCss: true` (CSS dentro del HTML); `headers()` con `Vary: Accept` en `/`. | Config vacía `{}`. |
+| `package.json` | `browserslist: chrome 120, edge 120, firefox 121, safari 17.2` (menos JS transpilado); script `verify:agentic`. | Sin `browserslist` (Next usa chrome/edge/firefox 111, safari 16.4). |
+| `app/layout.tsx` | Sin `ThemeProvider` (next-themes, modo oscuro con tecla D) ni `suppressHydrationWarning`; `colorScheme: "light"`; `keywords`; `SITE_URL` desde `lib/site.ts`. | Volver a envolver `children` en `<ThemeProvider>` (`components/theme-provider.tsx` sigue existiendo). |
+| `lib/site.ts` (nuevo) | URL, nombre, lema, descripción, keywords, texto "Sobre Haul", Markdown de home y de 404. | Borrar (y quitar sus imports). |
+| `proxy.ts` (nuevo) | `Accept: text/markdown` → home en Markdown (`/`) o 404 en Markdown (otras rutas), con `Content-Type: text/markdown` y `Vary: Accept`. HTML igual que siempre. | Borrar. |
+| `app/sitemap.ts`, `public/llms.txt` (nuevos) | `/sitemap.xml` y resumen para agentes. | Borrar. |
+| `app/robots.ts` | Añade `sitemap`. | Solo `rules`. |
+| `app/page.tsx` | JSON-LD `Organization` + `WebSite`; la sección de 420svh lleva dentro un texto "Sobre Haul" **oculto a la vista** (`sr-only`, h2 + 3 párrafos) para lectores de pantalla y agentes. | `<section aria-label="Contenido" className="h-[420svh]" />` vacía, sin JSON-LD. |
+| `components/Hero.tsx` | Texto oculto del `h1`: "Haul: diez objetos cada semana". | "HAUL". |
+| `scripts/verify-agentic.mjs` (nuevo) | Comprueba todo lo anterior: `npm run verify:agentic -- https://haulproject.vercel.app`. | Borrar. |
+
+Nota: Next fija su propio `Vary` en páginas estáticas, así que el HTML de `/` puede no
+llevar `Vary: Accept` (la respuesta Markdown sí). Is Agentic lo exige en la de Markdown.
 
 ---
 

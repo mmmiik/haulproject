@@ -1,0 +1,10 @@
+# Haul
+
+> Haul es una edición semanal con una selección de diez objetos, para gente que busca variedad ("For people in search of variety.").
+
+Cada semana se publica una edición con diez objetos de ámbitos distintos (diseño, cocina, tecnología, papelería, viaje), elegidos uno a uno. Las ediciones anteriores se conservan en un archivo. Esta es la primera versión pública: la Edición Nº 1.
+
+## Páginas
+
+- [Portada](/): presentación de Haul y de la edición en curso. También disponible en Markdown con la cabecera `Accept: text/markdown`.
+- [Mapa del sitio](/sitemap.xml)

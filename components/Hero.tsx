@@ -252,7 +252,7 @@ export default function Hero() {
             clipPath: "inset(0 0 var(--erase-bottom, 0px) 0)",
           }}
         >
-          <span className="sr-only">HAUL</span>
+          <span className="sr-only">Haul: diez objetos cada semana</span>
           {ready && <Title box={box} font={font} />}
         </h1>
 

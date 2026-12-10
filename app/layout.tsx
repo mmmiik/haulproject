@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { KEYWORDS, SITE_URL } from "@/lib/site"
 import favicon from "@/lib/img/logo/favicon.svg"
 import appleIcon from "@/lib/img/logo/app-icon-180.png"
 import ogImage from "@/lib/img/logo/og-image.png"
@@ -11,19 +11,12 @@ import ogImage from "@/lib/img/logo/og-image.png"
 // Una sola familia (variable): un único archivo de fuente, precargado y autoalojado.
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
-// URL pública del sitio (para canonical y Open Graph). En Vercel se toma sola la URL
-// de producción; NEXT_PUBLIC_SITE_URL la sustituye (p. ej. con un dominio propio).
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000")
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Haul — diez objetos cada semana",
   description:
     "Haul es una edición semanal con una selección de diez objetos. Descubre la edición de esta semana.",
+  keywords: KEYWORDS,
   alternates: { canonical: "/" },
   icons: {
     icon: [{ url: favicon.src, type: "image/svg+xml" }],
@@ -43,6 +36,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#e9e9e6",
+  colorScheme: "light",
 }
 
 export default function RootLayout({
@@ -51,14 +45,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="es"
-      suppressHydrationWarning
-      className={cn("antialiased", "font-sans", inter.variable)}
-    >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+    // Sin proveedor de temas (next-themes): el diseño solo tiene modo claro y así
+    // no se carga su JavaScript en cada visita.
+    <html lang="es" className={cn("antialiased", "font-sans", inter.variable)}>
+      <body>{children}</body>
     </html>
   )
 }

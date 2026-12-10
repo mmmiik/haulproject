@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:agentic": "node scripts/verify-agentic.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -36,5 +37,11 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome 120",
+    "edge 120",
+    "firefox 121",
+    "safari 17.2"
+  ]
 }
