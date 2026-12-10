@@ -7,13 +7,37 @@ Historial (del más reciente al más antiguo):
 
 | Commit | Mensaje | Qué es |
 |---|---|---|
-| *(siguiente)* | `PageSpeed 100 e Is Agentic: CSS en línea, navegadores modernos, Markdown para agentes` | **sección P** |
+| *(siguiente)* | `Is Agentic: páginas sobre/contacto/privacidad, llms.txt, móvil compacto y CTA` | **sección Q** |
+| `b151c64` | `PageSpeed 100 e Is Agentic: CSS en línea, navegadores modernos, Markdown para agentes` | **sección P** |
 | `e150a30` | `Móvil: rectángulos a pantalla completa, escena sin pausas en táctil, URL en Vercel` | **sección M** |
 | `acb3da7` | `Revert "Landing para la entrega…"` | **sección 0**: deshace `5cc35f2` |
 | `5cc35f2` | `Landing para la entrega: SEO, agentes, propuesta de valor y CTA` | sección 1 (**revertido**) |
 | `b0ffaa4` | Paso 8 (móvil, accesibilidad, CLS) y documento de contexto | sección 2 |
 | `4c80e5c` | Intro animada, navbar sticky y escena de scroll | sección 3 |
 | `f367de9` | Diseño (sketch) inicial de la primera pantalla | del autor |
+
+---
+
+## Q. Is Agentic 95 → 100, móvil compacto y CTA
+
+Resultado previo: PageSpeed 100 en todo; Is Agentic 95 (fallaban puntos "Recomendados").
+
+| Archivo | Cambio | Antes / cómo deshacer |
+|---|---|---|
+| `lib/pages.ts` (nuevo) | Textos de `/about`, `/contact`, `/privacy` (≥ 500 caracteres cada una) y su versión Markdown. | Borrar. |
+| `components/TextPage.tsx`, `components/textPage.module.css` (nuevos) | Plantilla de esas páginas (cabecera con logo y línea gruesa, rejilla de 12). | Borrar. |
+| `app/about`, `app/contact`, `app/privacy` (nuevos) | Rutas de las páginas. | Borrar las carpetas. |
+| `proxy.ts` | Solo se ejecuta si la petición acepta Markdown (matcher con `has: accept`); sirve también las páginas de texto en Markdown. | Matcher sin `has` y `Vary` en el HTML de `/`. |
+| `app/sitemap.ts` | Incluye las tres páginas. | Solo `/`. |
+| `public/llms.txt` | Secciones «Cuándo usar Haul» y «Cómo consultarlo»; enlaces a las páginas. | Versión corta. |
+| `app/page.tsx` | JSON-LD: `contactPoint` con la URL de `/contact`; enlaces a las páginas dentro del texto oculto "Sobre Haul". | Sin `contactPoint` ni enlaces. |
+| `components/navRule.module.css` | `.cta` con `position: absolute` ("Suscríbete" salía cortado a la izquierda porque `.link` le ponía `relative`). | Sin esa línea. |
+| `components/Hero.tsx` | `--uy` limitado a `1,8 × --u`: en móvil los rectángulos ya no ocupan toda la altura. | `max(var(--u), calc(100svh / 1080 * 0.82))`. |
+| `scripts/verify-agentic.mjs` | Comprueba también las páginas, `llms.txt`, el sitemap y el `contactPoint`. | — |
+
+**Pendiente (necesita datos reales del autor):** correo de contacto y dirección
+(`PostalAddress`) para el JSON-LD `Organization` y la página `/contact`. "Brand name
+discoverability" depende de que Google indexe el sitio; no se arregla con código.
 
 ---
 

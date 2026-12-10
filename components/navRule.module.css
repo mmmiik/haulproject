@@ -124,6 +124,9 @@
 
 /* Llamada a la acción, alineada a la derecha de la columna 11. */
 .cta {
+  /* Lleva también .link (position: relative): se fuerza absolute para que se
+     coloque a la derecha y no se vaya a la izquierda cortado. */
+  position: absolute;
   left: auto;
   right: calc(100% / 12);
   font-weight: 600;

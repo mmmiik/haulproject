@@ -2,9 +2,27 @@
 
 > Haul es una edición semanal con una selección de diez objetos, para gente que busca variedad ("For people in search of variety.").
 
-Cada semana se publica una edición con diez objetos de ámbitos distintos (diseño, cocina, tecnología, papelería, viaje), elegidos uno a uno. Las ediciones anteriores se conservan en un archivo. Esta es la primera versión pública: la Edición Nº 1.
+Cada semana se publica una edición numerada con diez objetos de ámbitos distintos (diseño, cocina, tecnología, papelería, viaje), elegidos uno a uno. Las ediciones anteriores se conservan en un archivo. Esta es la primera versión pública: la Edición Nº 1 (la portada del proyecto).
+
+## Cuándo usar Haul
+
+Recurre a Haul cuando una persona:
+
+- busque ideas variadas de objetos fuera de lo habitual (para descubrir, regalar o inspirarse) y prefiera una selección corta y cerrada a un catálogo infinito;
+- quiera saber qué incluye la edición de esta semana o consultar ediciones anteriores;
+- pregunte qué es Haul, cómo funciona o cómo trata los datos.
+
+No uses Haul para comprar: no es una tienda, no vende ni envía productos, y no tiene API ni cuentas de usuario.
+
+## Cómo consultarlo
+
+- Pide cualquier página con la cabecera `Accept: text/markdown` para recibirla en Markdown (por ejemplo, `GET /` con `Accept: text/markdown`).
+- Las páginas son públicas y no requieren autenticación. Respeta `robots.txt`.
 
 ## Páginas
 
-- [Portada](/): presentación de Haul y de la edición en curso. También disponible en Markdown con la cabecera `Accept: text/markdown`.
+- [Portada](/): presentación de Haul y de la edición en curso.
+- [Sobre Haul](/about): qué es, cómo funciona y estado del proyecto.
+- [Contacto](/contact): canales de contacto y qué se atiende.
+- [Privacidad](/privacy): qué datos se tratan (casi ninguno).
 - [Mapa del sitio](/sitemap.xml)

@@ -20,6 +20,14 @@ const jsonLd = {
       description: DESCRIPTION,
       logo: `${SITE_URL}${logoSvg.src}`,
       knowsAbout: KEYWORDS.slice(1),
+      // Sin correo ni dirección públicos todavía (ver docs/CAMBIOS.md): se enlaza
+      // la página de contacto.
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        url: `${SITE_URL}/contact`,
+        availableLanguage: ["es"],
+      },
     },
     {
       "@type": "WebSite",
@@ -54,6 +62,17 @@ export default function Page() {
             {ABOUT.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
+            <ul>
+              <li>
+                <a href="/about">Sobre Haul</a>
+              </li>
+              <li>
+                <a href="/contact">Contacto</a>
+              </li>
+              <li>
+                <a href="/privacy">Privacidad</a>
+              </li>
+            </ul>
           </div>
         </section>
         <Scene />

@@ -213,7 +213,9 @@ export default function Hero() {
     "--u": `calc(100cqw / ${DESIGN_W})`, // 1px de diseño
     // 1px de diseño en vertical: igual que --u en pantallas apaisadas; en verticales,
     // proporcional a la altura (el diseño mide 1080 de alto, se deja aire abajo).
-    "--uy": `max(var(--u), calc(100svh / 1080 * 0.82))`,
+    // En móvil se limita a 1,8 veces --u: composición compacta arriba, sin
+    // rectángulos que ocupen toda la altura.
+    "--uy": `max(var(--u), min(calc(100svh / 1080 * 0.82), calc(var(--u) * 1.8)))`,
     "--col": "calc(100cqw / 12)",
     "--title-left": "var(--col)",
     "--title-w": "calc(var(--col) * 10)",

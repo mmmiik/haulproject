@@ -66,5 +66,19 @@ for (const [path, type] of [
   check(`${path} responde 200 (${type})`, r.status === 200 && r.type.includes(type), `${r.status} ${r.type}`)
 }
 
+// Páginas de confianza (sobre Haul, contacto, privacidad).
+for (const path of ["/about", "/contact", "/privacy"]) {
+  const h = await get(path, "text/html")
+  const n = textOf(h.body).length
+  check(`${path} responde 200 con ≥ 500 caracteres sin JS`, h.status === 200 && n >= 500, `${h.status}, ${n}`)
+  const m = await get(path, "text/markdown")
+  check(`${path} en Markdown`, m.status === 200 && m.type.startsWith("text/markdown"), `${m.status} ${m.type}`)
+}
+const llms = await get("/llms.txt", "*/*")
+check("llms.txt incluye «Cuándo usar»", /cuándo usar/i.test(llms.body))
+const sm = await get("/sitemap.xml", "*/*")
+check("sitemap.xml lista las páginas", ["/about", "/contact", "/privacy"].every((p) => sm.body.includes(p)))
+check("JSON-LD con contactPoint", home.body.includes('"contactPoint"'))
+
 console.log(failed ? `\n${failed} comprobación(es) fallida(s)` : "\nTodo correcto")
 process.exit(failed ? 1 : 0)
