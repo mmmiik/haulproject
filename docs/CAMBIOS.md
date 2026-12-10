@@ -7,28 +7,42 @@ Historial (del más reciente al más antiguo):
 
 | Commit | Mensaje | Qué es |
 |---|---|---|
-| *(posterior)* | `Revert "Landing para la entrega…"` | **sección 0**: deshace `cc50bf1` |
-| `cc50bf1` | `Landing para la entrega: SEO, agentes, propuesta de valor y CTA` | sección 1 (**revertido**) |
-| `06fb5b3` | Paso 8 (móvil, accesibilidad, CLS) y documento de contexto | sección 2 |
-| `c8facb7` | Intro animada, navbar sticky y escena de scroll | sección 3 |
+| *(posterior)* | `Móvil: rectángulos a pantalla completa, escena sin pausas en táctil, URL en Vercel` | **sección M** |
+| `acb3da7` | `Revert "Landing para la entrega…"` | **sección 0**: deshace `5cc35f2` |
+| `5cc35f2` | `Landing para la entrega: SEO, agentes, propuesta de valor y CTA` | sección 1 (**revertido**) |
+| `b0ffaa4` | Paso 8 (móvil, accesibilidad, CLS) y documento de contexto | sección 2 |
+| `4c80e5c` | Intro animada, navbar sticky y escena de scroll | sección 3 |
 | `f367de9` | Diseño (sketch) inicial de la primera pantalla | del autor |
 
 ---
 
-## 0. Rollback de la landing (deshace `cc50bf1`)
+## M. Arreglos de móvil (commit posterior a `acb3da7`)
+
+Revertir entero: `git revert <hash>`. Por partes:
+
+| Archivo | Cambio | Antes |
+|---|---|---|
+| `components/Hero.tsx` | Nueva unidad vertical `--uy = max(--u, 100svh/1080 × 0.82)` y helper `py()`: alturas (`--a-h`, `--b-h`) y `nudge` usan `py`. En escritorio apaisado `--uy = --u` (idéntico); en vertical los rectángulos llenan la pantalla. | Alturas y `nudge` con `px()` (solo ancho): en móvil la composición ocupaba la franja superior. |
+| `components/Scene.tsx` | Ángulo final adaptativo `angF` (`tanF = min(tan 34°, (xR − xL1) / (1,05·vh))`) para que el cruce caiga bajo la portada; en táctil (`pointer: coarse`) no hay pausas fijas (`pinnedA = 0`, `pinned = 0`) ni borrado de HAUL por la navbar: todo avanza con el scroll. | Ángulo fijo 34° (en móvil la frase caía sobre el Hero); pausas también en táctil (temblaban). |
+| `components/scene.module.css` | Frase mínimo 36px. | 48px. |
+| `app/layout.tsx` | `SITE_URL` usa `VERCEL_PROJECT_PRODUCTION_URL` si no hay `NEXT_PUBLIC_SITE_URL`. | Caía en `http://localhost:3000` en Vercel (canonical y Open Graph mal). |
+
+---
+
+## 0. Rollback de la landing (deshace `5cc35f2`)
 
 **Motivo:** el autor decidió que la entrega es **solo la home**; el proyecto completo será
-muy extenso y las secciones se diseñarán más adelante. Se vuelve al estado de `06fb5b3`
+muy extenso y las secciones se diseñarán más adelante. Se vuelve al estado de `b0ffaa4`
 (intro de ~5 s, navbar con enlaces de relleno, `next-themes`, sección vacía de 420svh,
 `<h1>` = HAUL en el Hero). Se conservan `docs/` y la carpeta `entrega/` ignorada en git.
 
-**Recuperar la landing entera:** `git revert <hash del revert>` (o `git cherry-pick cc50bf1`).
-**Recuperar solo una pieza:** `git checkout cc50bf1 -- <archivo>` (tabla de la sección 1,
+**Recuperar la landing entera:** `git revert <hash del revert>` (o `git cherry-pick 5cc35f2`).
+**Recuperar solo una pieza:** `git checkout 5cc35f2 -- <archivo>` (tabla de la sección 1,
 y ojo con las dependencias que se listan allí).
 
 ---
 
-## 1. Landing para la entrega — `cc50bf1` (REVERTIDO)
+## 1. Landing para la entrega — `5cc35f2` (REVERTIDO)
 
 **Motivo:** cumplir el enunciado "Proyecto · Landing page" (titular, propuesta de valor,
 CTA, responsive, sin páginas vacías) y preparar PageSpeed 100 e Is Agentic 100.
@@ -37,9 +51,9 @@ CTA, responsive, sin páginas vacías) y preparar PageSpeed 100 e Is Agentic 100
 ```
 git revert <hash>          # crea un commit que lo deshace (recomendado)
 ```
-o, sin crear commit, volver los archivos al estado de `06fb5b3`:
+o, sin crear commit, volver los archivos al estado de `b0ffaa4`:
 ```
-git checkout 06fb5b3 -- app components lib docs public
+git checkout b0ffaa4 -- app components lib docs public
 git clean -n -- app components lib public    # revisa la lista y luego:
 git clean -f -- app/actions.ts app/not-found.tsx app/sitemap.ts components/Landing.tsx components/Reveal.tsx components/Subscribe.tsx components/landing.module.css lib/site.ts public/llms.txt
 ```
@@ -81,12 +95,12 @@ git clean -f -- app/actions.ts app/not-found.tsx app/sitemap.ts components/Landi
 
 ---
 
-## 2. Paso 8 — `06fb5b3`
+## 2. Paso 8 — `b0ffaa4`
 - `NavRule`: oculta hasta `html[data-hero-measured]` (sin CLS); apartados en papel sobre el rojo y en tinta al quedarse pegada; en ≤720px solo logo + CTA.
 - `Intro`: `[data-intro-inert]` inerte mientras corre.
 - `docs/CONTEXTO.md` creado.
 
-## 3. Intro, navbar y escena — `c8facb7`
+## 3. Intro, navbar y escena — `4c80e5c`
 Intro animada, Hero con capas `clip-path`, `NavRule` sticky, `Scene` (líneas, telón,
 forma roja, corte), `SmoothScroll` (réplica de Lenis), metadatos SEO, `robots.ts`,
 logos en `lib/img/logo`. Detalle en `docs/CONTEXTO.md`.

@@ -8,7 +8,7 @@ Documento de traspaso para retomar el trabajo en otra sesión (persona o IA).
 
 > **Alcance decidido (10-12-2026):** la entrega es **solo la home** del proyecto (el
 > proyecto completo será muy extenso). Se probó una landing completa (propuesta de valor,
-> CTA, pie, 404, sitemap…) y **se revirtió**; está en el commit `cc50bf1` por si se
+> CTA, pie, 404, sitemap…) y **se revirtió**; está en el commit `5cc35f2` por si se
 > quiere recuperar algo (ver `docs/CAMBIOS.md`).
 Última actualización: 10-12-2026.
 

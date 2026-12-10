@@ -10,6 +10,10 @@ const SIZE = 100 // tamaño de referencia; el SVG lo escala al ancho disponible
 // y se escalan proporcionalmente al ancho real, así la composición es idéntica en todas.
 const DESIGN_W = 1920
 const px = (n: number) => `calc(var(--u) * ${n})`
+// Medidas verticales de los rectángulos. Igual que px en horizontal (--uy = --u), pero
+// en pantallas verticales (móvil) --uy se calcula con la altura: así los rectángulos
+// llenan la pantalla en vez de quedarse en una franja arriba (ver vars más abajo).
+const py = (n: number) => `calc(var(--uy) * ${n})`
 
 // Paleta
 const INK = "#1a1a1a" // casi negro
@@ -191,13 +195,13 @@ export default function Hero() {
     const overlap = r.overlap === "h-middle" ? (box?.hMid ?? 0.5) : r.overlap
     return {
       [`--${name}-w`]: px(r.w - (r.trimRight ?? 0)),
-      [`--${name}-h`]: px(r.h),
+      [`--${name}-h`]: py(r.h),
       // Centrado y desplazado `shift` columnas.
       [`--${name}-left`]: `calc(50cqw - ${px(r.w / 2)} + var(--col) * ${r.shift})`,
       // Pisa el título a la altura `overlap`.
       [`--${name}-top`]: r.centerOn
         ? `calc(var(--${r.centerOn}-top) + (var(--${r.centerOn}-h) - var(--${name}-h)) / 2)`
-        : `calc(var(--title-h) * ${overlap} + ${px(r.nudge ?? 0)})`,
+        : `calc(var(--title-h) * ${overlap} + ${py(r.nudge ?? 0)})`,
       [`--${name}-right`]: `calc(var(--${name}-left) + var(--${name}-w))`,
       [`--${name}-bottom`]: `calc(var(--${name}-top) + var(--${name}-h))`,
     }
@@ -207,6 +211,9 @@ export default function Hero() {
   // del título dentro de cada zona coinciden con el original.
   const vars = {
     "--u": `calc(100cqw / ${DESIGN_W})`, // 1px de diseño
+    // 1px de diseño en vertical: igual que --u en pantallas apaisadas; en verticales,
+    // proporcional a la altura (el diseño mide 1080 de alto, se deja aire abajo).
+    "--uy": `max(var(--u), calc(100svh / 1080 * 0.82))`,
     "--col": "calc(100cqw / 12)",
     "--title-left": "var(--col)",
     "--title-w": "calc(var(--col) * 10)",
@@ -240,7 +247,10 @@ export default function Hero() {
           ref={ref}
           data-hero-title
           className="absolute top-0 left-(--title-left) m-0 w-(--title-w) leading-none"
-          style={{ color: INK, clipPath: "inset(0 0 var(--erase-bottom, 0px) 0)" }}
+          style={{
+            color: INK,
+            clipPath: "inset(0 0 var(--erase-bottom, 0px) 0)",
+          }}
         >
           <span className="sr-only">HAUL</span>
           {ready && <Title box={box} font={font} />}

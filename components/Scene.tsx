@@ -56,6 +56,8 @@ export default function Scene() {
     const tri = triRef.current!
     const copy = copyRef.current!
     const cut = cutRef.current!
+    // Dispositivo táctil (sin ratón): sin pausas fijas (ver render).
+    const touch = matchMedia("(pointer: coarse)").matches
     let geo: ReturnType<typeof measure> = null
     let raf = 0
 
@@ -72,7 +74,9 @@ export default function Scene() {
       const titleW = col * 10
       const xR = col + titleW * v3 - 1 // línea derecha (pivote arriba)
       const xL0 = col + titleW * v0 // línea izquierda, en reposo (borde de la H)
-      const tanF = Math.tan(rad(ANGLE))
+      // En pantallas estrechas el cruce caería dentro de la portada: se reduce el
+      // ángulo para que caiga, como mínimo, a 1,05 pantallas de la parte de arriba.
+      let tanF = Math.tan(rad(ANGLE))
       const triH = clamp(220, vh * 0.75, 820) // alto del triángulo
 
       // La frase empieza en la columna 2 y la línea izquierda se detiene pegada
@@ -85,6 +89,8 @@ export default function Scene() {
       const xL1 = Math.min(textLeft + textW + 2, xR - 40)
 
       // Cruce final y frase dentro del tercio superior del triángulo.
+      tanF = Math.min(tanF, (xR - xL1) / (vh * 1.05))
+      const angF = (Math.atan(tanF) * 180) / Math.PI // ángulo final real
       const yCross = (xR - xL1) / tanF
       const textTop = yCross + triH * 0.32
       for (const el of [text, copy]) el.style.top = `${textTop}px`
@@ -103,8 +109,11 @@ export default function Scene() {
       const heroPin = document.querySelector<HTMLElement>("[data-hero-pin]")
       const ratio = parseFloat(cs.getPropertyValue("--hero-title-ratio")) || 0.2
       const th = titleW * ratio
-      const navTop = (document.querySelector<HTMLElement>("[data-nav-sentinel]")?.offsetTop ?? 0) + 1
+      const navTop =
+        (document.querySelector<HTMLElement>("[data-nav-sentinel]")
+          ?.offsetTop ?? 0) + 1
       return {
+        angF,
         heroPin,
         th,
         navTop,
@@ -162,25 +171,32 @@ export default function Scene() {
         heroPin,
         th,
         navTop,
+        angF,
       } = geo
       const y = window.scrollY
 
       // ---- Pausa A (portada fija mientras se inclina la línea).
       const PA = vh * TILT_SCREENS
-      const pinnedA = clamp(0, y, PA)
+      // En táctil el navegador desplaza la página fuera de nuestro control y las
+      // pausas (escena fija) temblarían: ahí todo avanza con el scroll, sin fijarse.
+      const pinnedA = touch ? 0 : clamp(0, y, PA)
       // Scroll "efectivo" para lo que viene después (la frase): empieza al acabar A.
       const ys = y - pinnedA
-      if (heroPin) {
+      if (heroPin && !touch) {
         heroPin.style.transform = pinnedA ? `translateY(${pinnedA}px)` : ""
         // La navbar (sticky) sube con el scroll; las letras de HAUL se borran a
         // su paso: solo queda visible lo que está por encima de la línea gruesa.
         const lineY = Math.max(0, navTop - y)
-        heroPin.style.setProperty("--erase-bottom", `${Math.max(0, th - lineY)}px`)
+        heroPin.style.setProperty(
+          "--erase-bottom",
+          `${Math.max(0, th - lineY)}px`
+        )
       }
 
       // ---- C) Pausa de la frase: la escena entera baja lo mismo que el scroll.
-      const pinned = clamp(0, ys - pinStart, vh * PIN)
-      const q = pinned / (vh * PIN) // progreso de la pausa (0–1)
+      const prog = clamp(0, ys - pinStart, vh * PIN)
+      const q = prog / (vh * PIN) // progreso de la pausa (0–1)
+      const pinned = touch ? 0 : prog
       const shift = pinnedA + pinned
       root.style.transform = shift ? `translateY(${shift}px)` : ""
       // La línea derecha sigue inclinándose durante toda la pausa.
@@ -188,7 +204,7 @@ export default function Scene() {
 
       // ---- A) Inclinación de la línea derecha (pivote arriba).
       const p1 = clamp(0, y / PA, 1)
-      const deg = ANGLE * p1
+      const deg = angF * p1
       const tan = Math.tan(rad(deg))
 
       // Los rectángulos suben (el título dentro de ellos se contrarresta con

@@ -11,8 +11,13 @@ import ogImage from "@/lib/img/logo/og-image.png"
 // Una sola familia (variable): un único archivo de fuente, precargado y autoalojado.
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
-// URL pública del sitio (para canonical y Open Graph). Defínela en .env al desplegar.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+// URL pública del sitio (para canonical y Open Graph). En Vercel se toma sola la URL
+// de producción; NEXT_PUBLIC_SITE_URL la sustituye (p. ej. con un dominio propio).
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000")
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
