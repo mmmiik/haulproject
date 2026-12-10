@@ -5,6 +5,11 @@ Documento de traspaso para retomar el trabajo en otra sesión (persona o IA).
 > **Para retomar en otro equipo:** `git pull`, `npm install`, `npm run dev`, y pedir a
 > Claude: *"Lee `docs/CONTEXTO.md` y `docs/CAMBIOS.md` y continúa donde lo dejamos."*
 > `docs/CAMBIOS.md` explica cada commit y cómo revertirlo por partes.
+
+> **Alcance decidido (10-12-2026):** la entrega es **solo la home** del proyecto (el
+> proyecto completo será muy extenso). Se probó una landing completa (propuesta de valor,
+> CTA, pie, 404, sitemap…) y **se revirtió**; está en el commit `cc50bf1` por si se
+> quiere recuperar algo (ver `docs/CAMBIOS.md`).
 Última actualización: 10-12-2026.
 
 > **Fuentes:** esto se ha reconstruido a partir del código, de los prompts de trabajo
@@ -83,16 +88,8 @@ Primera fase: **landing pública** (no la app completa). Requisitos:
 ## Arquitectura (qué hace cada pieza)
 
 `app/page.tsx` monta, en orden: `SmoothScroll`, `Intro`, y dentro de `[data-intro-inert]`:
-`NavRule` (`<header>`), `<main>` con el `Hero` (en `[data-hero-pin]`), un espaciador
-`[data-scene-spacer]` (alto calculado por `Scene`), `Scene` (capa absoluta en coordenadas
-de página) y `Landing` (propuesta de valor `#que-es` y suscripción `#suscribete`), y
-`Footer` (`#contacto`). JSON-LD `Organization` + `WebSite` al final.
-
-**SEO / agentes:** `lib/site.ts` (URL, nombre, lema, descripción) alimenta metadatos,
-`app/robots.ts`, `app/sitemap.ts` y el JSON-LD. `app/not-found.tsx` (404 propia),
-`public/llms.txt`. Sin `next-themes` (solo modo claro). **h1 = el manifiesto** ("For people
-in search of variety.", `#manifiesto`, en `Scene`); el Hero es la marca.
-El formulario de suscripción (`app/actions.ts`, Server Action) **valida pero no guarda**.
+`NavRule`, el `Hero` (envuelto en `[data-hero-pin]`), una sección provisional de
+420svh y `Scene` (capa absoluta en coordenadas de página).
 
 ### Intro (`components/intro/`)
 Pantalla completa antes del home, una vez por sesión (`sessionStorage`), nunca con
@@ -109,7 +106,7 @@ y un script en línea la oculta antes del primer pintado si no toca mostrarla.
 | Plegado de las celdas al logo (en línea recta) | 3,45 – 4,25 s |
 | Logo a la vista | 4,25 – 4,4 s |
 | Las 3 piezas del logo crecen hasta los rectángulos del Hero | 4,4 – 5,05 s |
-| **Total** | **≈ 5,1 s** → acortada a **≈ 2,3 s** para PageSpeed (ver constantes) |
+| **Total** | **≈ 5,1 s** |
 
 Constantes al principio de `Intro.tsx` (`FILL_START`, `MIN_FILL`, `FOLD`, `EXPAND`…).
 La salida anima **las capas del propio Hero** (clip-path), no una copia.
@@ -190,9 +187,11 @@ Decidir **dónde aparecen los 10 objetos de la edición** dentro del recorrido d
 - **Escena en móvil:** en vertical el cruce cae dentro de la primera pantalla; revisar
   geometría (ángulo, tamaños) para pantallas estrechas. Composición del Hero en
   vertical (queda arriba y deja vacío abajo).
-- **Suscripción:** conectar el formulario a un servicio real (ahora no guarda).
-- **Navbar:** sin JS queda oculta (espera a la medida).
+- **`prefers-reduced-motion` en la escena de scroll:** ahora sigue ligada al scroll; dar
+  una versión estática.
+- **Navbar:** enlaces de relleno sin destino; sin JS queda oculta (espera a la medida).
   En movimiento, los colores de los apartados pueden no contrastar en algún tramo.
+- **Modo oscuro:** `next-themes` está activo (tecla D) pero el diseño no está adaptado.
 - `NEXT_PUBLIC_SITE_URL` para canonical/Open Graph al desplegar; textos de metadatos
   en `app/layout.tsx` redactados provisionalmente.
 - Pedido por el autor: "más movimiento y cosas por pantalla" en la portada.

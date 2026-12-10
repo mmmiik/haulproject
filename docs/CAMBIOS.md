@@ -7,17 +7,28 @@ Historial (del más reciente al más antiguo):
 
 | Commit | Mensaje | Qué es |
 |---|---|---|
-| *(este)* | `Landing para la entrega: SEO, agentes, propuesta de valor y CTA` | ver abajo, **sección 1** |
+| *(posterior)* | `Revert "Landing para la entrega…"` | **sección 0**: deshace `cc50bf1` |
+| `cc50bf1` | `Landing para la entrega: SEO, agentes, propuesta de valor y CTA` | sección 1 (**revertido**) |
 | `06fb5b3` | Paso 8 (móvil, accesibilidad, CLS) y documento de contexto | sección 2 |
 | `c8facb7` | Intro animada, navbar sticky y escena de scroll | sección 3 |
 | `f367de9` | Diseño (sketch) inicial de la primera pantalla | del autor |
 
-> Para localizar el hash del commit de la sección 1:
-> `git log --oneline --grep "Landing para la entrega"`
+---
+
+## 0. Rollback de la landing (deshace `cc50bf1`)
+
+**Motivo:** el autor decidió que la entrega es **solo la home**; el proyecto completo será
+muy extenso y las secciones se diseñarán más adelante. Se vuelve al estado de `06fb5b3`
+(intro de ~5 s, navbar con enlaces de relleno, `next-themes`, sección vacía de 420svh,
+`<h1>` = HAUL en el Hero). Se conservan `docs/` y la carpeta `entrega/` ignorada en git.
+
+**Recuperar la landing entera:** `git revert <hash del revert>` (o `git cherry-pick cc50bf1`).
+**Recuperar solo una pieza:** `git checkout cc50bf1 -- <archivo>` (tabla de la sección 1,
+y ojo con las dependencias que se listan allí).
 
 ---
 
-## 1. Landing para la entrega (commit posterior a `06fb5b3`)
+## 1. Landing para la entrega — `cc50bf1` (REVERTIDO)
 
 **Motivo:** cumplir el enunciado "Proyecto · Landing page" (titular, propuesta de valor,
 CTA, responsive, sin páginas vacías) y preparar PageSpeed 100 e Is Agentic 100.

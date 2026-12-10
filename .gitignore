@@ -37,3 +37,6 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Documento de entrega (capturas y datos personales, no se suben)
+/entrega/

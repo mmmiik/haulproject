@@ -3,12 +3,12 @@
 .stage {
   position: absolute;
   inset: 0;
-  --stagger: 40ms;
+  --stagger: 70ms;
 }
 
 /* Líneas finísimas de pantalla completa: crecen desde su centro. */
 .stage [data-line] {
-  animation-duration: 600ms;
+  animation-duration: var(--t-slow);
   animation-timing-function: var(--ease-out);
   animation-fill-mode: both;
   animation-delay: calc(var(--i) * var(--stagger));
@@ -48,7 +48,7 @@
   opacity: calc(1 - var(--f, 0) * 2);
   background: var(--line-strong);
   animation-duration: var(--t-base);
-  animation-delay: calc(120ms + var(--i) * 25ms);
+  animation-delay: calc(400ms + var(--i) * 45ms);
 }
 .cells [data-line="h"] {
   left: 0;
