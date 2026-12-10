@@ -127,7 +127,7 @@ const clipVars = (n: string) =>
   `inset(var(--${n}-top) calc(100% - var(--${n}-right)) calc(100% - var(--${n}-bottom)) var(--${n}-left))`
 
 export default function Hero() {
-  const ref = useRef<HTMLHeadingElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const [font, setFont] = useState<string | null>(null)
   const [box, setBox] = useState<Box | null>(null)
 
@@ -235,16 +235,17 @@ export default function Hero() {
         className="[container-type:inline-size] absolute inset-0"
         style={vars}
       >
-        {/* El texto real va en el HTML del servidor (SEO); el SVG es solo dibujo. */}
-        <h1
+        {/* Marca (el h1 de la página es el titular de la escena). El texto real va en
+          el HTML del servidor; el SVG es solo dibujo. */}
+        <div
           ref={ref}
           data-hero-title
           className="absolute top-0 left-(--title-left) m-0 w-(--title-w) leading-none"
           style={{ color: INK, clipPath: "inset(0 0 var(--erase-bottom, 0px) 0)" }}
         >
-          <span className="sr-only">HAUL</span>
+          <p className="sr-only">Haul</p>
           {ready && <Title box={box} font={font} />}
-        </h1>
+        </div>
 
         {/* Los rectángulos dependen de la medida del título: se pintan solo cuando
             ya está medida, en su sitio final, para no provocar saltos (CLS). */}

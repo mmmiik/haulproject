@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { LOGO_GEOMETRY, LOGO_UNITS } from "@/lib/logo"
 import styles from "./navRule.module.css"
@@ -12,11 +13,11 @@ import styles from "./navRule.module.css"
 // (col: 0–12). Están elegidas para no caer sobre la franja del rectángulo oscuro
 // del Hero (≈ 15–26 % del ancho), donde el texto en tinta no se vería; como todo
 // se escala con el ancho, el reparto vale para cualquier pantalla.
-const SECTIONS = [
-  { label: "Objetos", count: "10", href: "#objetos", col: 4 },
-  { label: "Ediciones", href: "#ediciones", col: 5 },
-  { label: "Archivo", href: "#archivo", col: 6 },
-  { label: "Sobre Haul", href: "#sobre", col: 7 },
+// Todos los enlaces llevan a secciones reales de la página.
+const SECTIONS: { label: string; href: string; col: number; count?: string }[] = [
+  { label: "Manifiesto", href: "#manifiesto", col: 4 },
+  { label: "Qué es Haul", href: "#que-es", col: 5 },
+  { label: "Contacto", href: "#contacto", col: 6 },
 ]
 const EDITION = { label: "Edición Nº 1", col: 9 }
 const CTA = { label: "Suscríbete", href: "#suscribete" } // alineado a la columna 11 (derecha)
@@ -54,15 +55,15 @@ export default function NavRule() {
   return (
     <>
       <div ref={sentinel} data-nav-sentinel className={styles.sentinel} aria-hidden="true" />
-      <div className={styles.nav} data-stuck={stuck || undefined}>
+      <header className={styles.nav} data-stuck={stuck || undefined}>
         <div className={styles.thick} aria-hidden="true" />
 
         {/* Navbar: el espacio entre la línea gruesa y la fina. */}
         <nav className={styles.bar} aria-label="Principal">
-          <a href="#" className={`${styles.item} ${styles.brand}`} style={at(1)} aria-label="Haul, inicio">
+          <Link href="/" className={`${styles.item} ${styles.brand}`} style={at(1)} aria-label="Haul, inicio">
             <Mark />
             <span aria-hidden="true">Haul</span>
-          </a>
+          </Link>
 
           <ul className={styles.list}>
             {SECTIONS.map((s) => (
@@ -86,7 +87,7 @@ export default function NavRule() {
         </nav>
 
         <div className={styles.hair} aria-hidden="true" />
-      </div>
+      </header>
     </>
   )
 }

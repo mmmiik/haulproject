@@ -11,6 +11,11 @@
   --nav-h: clamp(44px, 3.6cqw, 64px);
 }
 
+/* Recorrido de la escena de scroll (Scene ajusta el alto exacto al medir). */
+.spacer {
+  height: 300svh;
+}
+
 /* El Hero sube hasta arriba del todo: la línea va en el flujo (para poder ser
    sticky) pero no empuja la composición. */
 .hero {

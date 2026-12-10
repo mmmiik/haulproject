@@ -1,0 +1,9 @@
+# Haul
+
+> Haul es una edición semanal con diez objetos elegidos para gente que busca variedad ("For people in search of variety."). Cada edición reúne diez objetos de ámbitos distintos; las ediciones anteriores quedan en un archivo abierto.
+
+Esta es la landing pública del proyecto (primera fase). Contiene:
+
+- [Manifiesto](/#manifiesto): el lema de Haul.
+- [Qué es Haul](/#que-es): la propuesta de valor en tres puntos.
+- [Suscríbete](/#suscribete): formulario para recibir cada edición por correo.

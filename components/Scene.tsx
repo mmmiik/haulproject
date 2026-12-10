@@ -43,7 +43,7 @@ export default function Scene() {
   const rootRef = useRef<HTMLDivElement>(null)
   const rightRef = useRef<HTMLDivElement>(null)
   const leftRef = useRef<HTMLDivElement>(null)
-  const textRef = useRef<HTMLParagraphElement>(null)
+  const textRef = useRef<HTMLHeadingElement>(null)
   const triRef = useRef<HTMLDivElement>(null)
   const copyRef = useRef<HTMLParagraphElement>(null)
   const cutRef = useRef<HTMLDivElement>(null)
@@ -56,6 +56,8 @@ export default function Scene() {
     const tri = triRef.current!
     const copy = copyRef.current!
     const cut = cutRef.current!
+    // Con "reducir movimiento" la escena se muestra estática (estado final).
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches
     let geo: ReturnType<typeof measure> = null
     let raf = 0
 
@@ -90,7 +92,17 @@ export default function Scene() {
       for (const el of [text, copy]) el.style.top = `${textTop}px`
 
       // La pausa empieza cuando la frase está centrada en la pantalla.
-      const pinStart = textTop + textH / 2 - vh / 2
+      const pinStart = Math.max(0, textTop + textH / 2 - vh / 2)
+
+      // Espacio de scroll que necesita la escena: el contenido siguiente empieza a
+      // asomar justo cuando termina la pausa de la frase.
+      const spacer = document.querySelector<HTMLElement>("[data-scene-spacer]")
+      if (spacer) {
+        const end = still
+          ? textTop + textH + vh * 0.3
+          : vh * TILT_SCREENS + pinStart + vh * PIN + vh * 0.9
+        spacer.style.height = `${Math.max(vh * 0.5, end - spacer.offsetTop)}px`
+      }
       // Largo de las líneas: de sobra para cruzar toda la escena en cualquier ángulo.
       const len = 2 * (root.clientHeight + W + vh * PIN)
       for (const el of [left, right]) el.style.height = `${len}px`
@@ -103,7 +115,9 @@ export default function Scene() {
       const heroPin = document.querySelector<HTMLElement>("[data-hero-pin]")
       const ratio = parseFloat(cs.getPropertyValue("--hero-title-ratio")) || 0.2
       const th = titleW * ratio
-      const navTop = (document.querySelector<HTMLElement>("[data-nav-sentinel]")?.offsetTop ?? 0) + 1
+      const navTop =
+        (document.querySelector<HTMLElement>("[data-nav-sentinel]")
+          ?.offsetTop ?? 0) + 1
       return {
         heroPin,
         th,
@@ -165,21 +179,26 @@ export default function Scene() {
       } = geo
       const y = window.scrollY
 
+      // Con "reducir movimiento" la escena es estática: todo en su estado final,
+      // sin pausas ni elementos ligados al scroll.
       // ---- Pausa A (portada fija mientras se inclina la línea).
       const PA = vh * TILT_SCREENS
-      const pinnedA = clamp(0, y, PA)
+      const pinnedA = still ? 0 : clamp(0, y, PA)
       // Scroll "efectivo" para lo que viene después (la frase): empieza al acabar A.
       const ys = y - pinnedA
-      if (heroPin) {
+      if (heroPin && !still) {
         heroPin.style.transform = pinnedA ? `translateY(${pinnedA}px)` : ""
         // La navbar (sticky) sube con el scroll; las letras de HAUL se borran a
         // su paso: solo queda visible lo que está por encima de la línea gruesa.
         const lineY = Math.max(0, navTop - y)
-        heroPin.style.setProperty("--erase-bottom", `${Math.max(0, th - lineY)}px`)
+        heroPin.style.setProperty(
+          "--erase-bottom",
+          `${Math.max(0, th - lineY)}px`
+        )
       }
 
       // ---- C) Pausa de la frase: la escena entera baja lo mismo que el scroll.
-      const pinned = clamp(0, ys - pinStart, vh * PIN)
+      const pinned = still ? 0 : clamp(0, ys - pinStart, vh * PIN)
       const q = pinned / (vh * PIN) // progreso de la pausa (0–1)
       const shift = pinnedA + pinned
       root.style.transform = shift ? `translateY(${shift}px)` : ""
@@ -187,7 +206,7 @@ export default function Scene() {
       const extra = KEEP_TILT * q
 
       // ---- A) Inclinación de la línea derecha (pivote arriba).
-      const p1 = clamp(0, y / PA, 1)
+      const p1 = still ? 1 : clamp(0, y / PA, 1)
       const deg = ANGLE * p1
       const tan = Math.tan(rad(deg))
 
@@ -206,7 +225,7 @@ export default function Scene() {
       }
 
       // ---- B) Línea izquierda: telón hacia la derecha (con ease-out).
-      const t2 = clamp(0, (ys + vh - textTop) / (vh * 0.6), 1)
+      const t2 = still ? 1 : clamp(0, (ys + vh - textTop) / (vh * 0.6), 1)
       const p2 = 1 - (1 - t2) ** 2
       const xL = lerp(xL0, xL1, p2)
       const hidden = clamp(0, textLeft + textW - xL, textW)
@@ -285,9 +304,11 @@ export default function Scene() {
       {/* Línea de corte (horizontal): se abre desde el centro y sube. */}
       <div ref={cutRef} className={styles.cut} aria-hidden="true" />
 
-      <p ref={textRef} className={styles.phrase}>
+      {/* Titular principal de la página (h1): el manifiesto de Haul. */}
+      <h1 ref={textRef} id="manifiesto" className={styles.phrase}>
+        <span className="sr-only">Haul: </span>
         {lines}
-      </p>
+      </h1>
 
       {/* Triángulo rojo; dentro, una copia de la frase en otro color: así la parte
           de las letras que pisa cambia de color. */}

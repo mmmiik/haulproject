@@ -12,17 +12,17 @@ const STORAGE_KEY = "haul:intro-seen"
 // Progreso real: carga de las fuentes, con un mínimo de tiempo para que la
 // animación no parezca cortada. (La intro no usa imágenes: todo es CSS, así no
 // se descarga nada extra.)
-const FILL_START = 900 // ms: el progreso empieza cuando la rejilla ya está dibujada
-const MIN_FILL = 2400 // ms: duración mínima de 0 → 1 (las 10 celdas)
-const SMOOTH = 160 // ms: suavizado del número (constante de tiempo)
+const FILL_START = 400 // ms: el progreso empieza cuando la rejilla ya está dibujada
+const MIN_FILL = 750 // ms: duración mínima de 0 → 1 (las 10 celdas)
+const SMOOTH = 90 // ms: suavizado del número (constante de tiempo)
 // Plegado al logo.
-const FOLD_DELAY = 150 // ms de pausa con la rejilla llena antes de plegar
-const FOLD = 800 // ms que dura el plegado
+const FOLD_DELAY = 60 // ms de pausa con la rejilla llena antes de plegar
+const FOLD = 450 // ms que dura el plegado
 // Salida: el logo ES la portada en pequeño. Sus tres piezas crecen directamente
 // hasta los rectángulos del Hero (claro → A, oscuro → B, cruce → zona roja),
 // en línea recta, y el título aparece a la vez.
-const LOGO_HOLD = 150 // ms con el logo formado (lo justo para leerlo)
-const EXPAND = 650 // ms: del logo a la composición del Hero
+const LOGO_HOLD = 100 // ms con el logo formado (lo justo para leerlo)
+const EXPAND = 420 // ms: del logo a la composición del Hero
 const EXPAND_EASE = "cubic-bezier(.45, 0, .25, 1)"
 // Pieza del logo (en la intro) → capa del Hero.
 const LOGO_TO_HERO = [
@@ -296,11 +296,11 @@ export default function Intro() {
           <CellGrid count={count} />
 
           <p className={`${styles.phrase} ${styles.fadeOut}`}>
-            <Masked delay={600}>{PHRASE}</Masked>
+            <Masked delay={200}>{PHRASE}</Masked>
           </p>
 
           <div className={`${styles.foot} ${styles.footCenter} ${styles.fadeOut}`} aria-hidden="true">
-            <Masked delay={800}>{String(count).padStart(2, "0")}</Masked>
+            <Masked delay={250}>{String(count).padStart(2, "0")}</Masked>
           </div>
         </div>
 

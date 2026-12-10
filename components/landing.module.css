@@ -1,0 +1,290 @@
+/* Secciones tras la escena: propuesta de valor, suscripción y pie.
+   Medidas en la rejilla de 12 columnas (100cqw = ancho de la página). */
+
+.section {
+  position: relative;
+  padding-block: clamp(72px, 12svh, 160px);
+}
+
+.inner {
+  position: relative;
+  padding-inline: calc(100cqw / 12);
+  color: var(--haul-ink);
+}
+
+/* Línea finísima de borde a borde al principio de cada sección. */
+.rule {
+  position: absolute;
+  top: calc(-1 * clamp(36px, 6svh, 80px));
+  left: 0;
+  right: 0;
+  height: var(--hair);
+  background: var(--line-strong);
+}
+
+.eyebrow {
+  margin: 0 0 clamp(20px, 3svh, 40px);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Titulares: la misma grotesca grande del manifiesto. */
+.headline {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(40px, 7.4vw, 168px);
+  font-weight: 450;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+/* ---------- Propuesta de valor ---------- */
+
+.points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, calc(100cqw / 24), 80px);
+  margin: clamp(48px, 9svh, 120px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.point {
+  position: relative;
+  padding-top: 20px;
+}
+.pointRule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hair);
+  background: var(--line-strong);
+}
+.num {
+  display: block;
+  margin-bottom: 28px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.pointTitle {
+  margin: 0 0 12px;
+  font-size: clamp(20px, 1.8vw, 30px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.pointText {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Suscripción ---------- */
+
+/* Cuadrado rojo (el cruce del logo) detrás del titular: las letras que lo pisan
+   quedan en tinta sobre rojo, como en la portada. */
+.square {
+  position: absolute;
+  top: clamp(40px, 6svh, 70px);
+  left: calc(100cqw / 12 * 5);
+  width: calc(100cqw / 12 * 2);
+  aspect-ratio: 1;
+  background: var(--haul-red);
+}
+
+.lead {
+  margin: clamp(28px, 4svh, 48px) 0 0;
+  max-width: 40ch;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.form {
+  margin-top: clamp(28px, 4svh, 48px);
+  max-width: 560px;
+}
+.label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.field {
+  display: flex;
+  gap: 0;
+  border-bottom: 3px solid var(--haul-ink);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  color: var(--haul-ink);
+}
+.input::placeholder {
+  color: rgb(26 26 26 / 0.6); /* contraste ≥ 4.5:1 */
+}
+.input:focus-visible {
+  outline: var(--hair) solid var(--haul-ink);
+  outline-offset: 4px;
+}
+.button {
+  flex: none;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--haul-red);
+  color: var(--haul-paper);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.button:hover,
+.button:focus-visible {
+  background: var(--haul-ink);
+}
+.button:focus-visible {
+  outline: var(--hair) solid var(--haul-ink);
+  outline-offset: 4px;
+}
+.button:disabled {
+  cursor: progress;
+}
+.message {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.message[data-status="error"] {
+  color: #b30500; /* rojo oscuro: contraste ≥ 4.5:1 sobre el fondo */
+}
+
+/* ---------- Pie ---------- */
+
+.footer {
+  position: relative;
+  padding: clamp(48px, 8svh, 96px) calc(100cqw / 12) clamp(32px, 5svh, 56px);
+  font-size: 14px;
+  color: var(--haul-ink);
+}
+.footer .rule {
+  top: 0;
+}
+.footGrid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  align-items: start;
+  gap: 24px 40px;
+}
+.footBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.footMark {
+  width: 22px;
+  height: 22px;
+}
+.footTag,
+.footMeta {
+  margin: 0;
+}
+.footNav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footNav a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.footNav a:hover {
+  text-decoration-thickness: var(--hair);
+}
+
+/* ---------- Animaciones de entrada (solo con JS y sin movimiento reducido) ---------- */
+
+.mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.mask > span {
+  display: block;
+}
+.num .mask,
+.eyebrow .mask {
+  display: inline-block;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .mask > span {
+    transform: translateY(105%);
+    transition: transform var(--t-slow) var(--ease-out);
+    transition-delay: calc(var(--k, 0) * 80ms);
+  }
+  [data-in] .mask > span {
+    transform: none;
+  }
+
+  .rule:not([data-static]),
+  .pointRule {
+    transform: scaleX(0);
+    transition: transform 900ms var(--ease-out);
+  }
+  [data-in] .rule,
+  [data-in] .pointRule {
+    transform: scaleX(1);
+  }
+
+  .square {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--t-slow) var(--ease-out) 200ms;
+  }
+  [data-in] .square {
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- Móvil y tablet ---------- */
+
+@media (max-width: 900px) {
+  .points {
+    grid-template-columns: 1fr;
+  }
+  .footGrid {
+    grid-template-columns: 1fr;
+  }
+  .square {
+    left: auto;
+    right: calc(100cqw / 12);
+    width: 28cqw;
+  }
+}
+@media (max-width: 480px) {
+  .field {
+    flex-direction: column;
+    border-bottom: 0;
+    gap: 12px;
+  }
+  .input {
+    border-bottom: 3px solid var(--haul-ink);
+  }
+}

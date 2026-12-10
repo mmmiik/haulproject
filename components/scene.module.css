@@ -26,7 +26,7 @@
   position: absolute;
   margin: 0;
   width: max-content;
-  font-size: clamp(48px, 8.4vw, 200px);
+  font-size: clamp(36px, 8.4vw, 200px);
   font-weight: 450;
   line-height: 0.9;
   letter-spacing: -0.045em;
