@@ -234,6 +234,13 @@ export default function Intro() {
     }
   }, [state, run, finish])
 
+  // Lo que hay debajo no se puede tabular ni leer mientras corre la intro.
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>("[data-intro-inert]")
+    els.forEach((el) => (el.inert = state === "running"))
+    return () => els.forEach((el) => (el.inert = false))
+  }, [state])
+
   // Atajo oculto (no se muestra en pantalla): la barra espaciadora salta la intro.
   useEffect(() => {
     if (state !== "running") return

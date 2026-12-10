@@ -12,6 +12,12 @@
   pointer-events: none;
 }
 
+/* Hasta que el Hero mide las letras la posición es aproximada: se oculta para
+   que su ajuste no cuente como salto de diseño (CLS). */
+:global(html:not([data-hero-measured])) .nav {
+  visibility: hidden;
+}
+
 .nav {
   position: sticky;
   top: 0;
@@ -106,6 +112,16 @@
   opacity: 0.75; /* contraste ≥ 4.5:1 sobre el fondo */
 }
 
+/* En reposo los apartados caen sobre el rectángulo rojo del Hero: en papel el
+   contraste es ≥ 4.5:1 (en tinta sería 3.6:1). Pegada arriba vuelven a tinta. */
+.list .link {
+  color: var(--haul-paper);
+  transition: color var(--t-fast) var(--ease-out);
+}
+.nav[data-stuck] .list .link {
+  color: var(--haul-ink);
+}
+
 /* Llamada a la acción, alineada a la derecha de la columna 11. */
 .cta {
   left: auto;
@@ -126,4 +142,14 @@
 }
 .nav[data-stuck] .hair {
   transform: scaleX(1);
+}
+
+/* Móvil: las columnas son demasiado estrechas para los apartados. Queda el logo
+   (sin la palabra, que caería sobre el rectángulo oscuro) y la llamada a la acción. */
+@media (max-width: 720px) {
+  .list,
+  .meta,
+  .brand > span {
+    display: none;
+  }
 }

@@ -10,14 +10,18 @@ export default function Page() {
     <main className={styles.page}>
       <SmoothScroll />
       <Intro />
-      <NavRule />
-      <div className={styles.hero} data-hero-pin>
-        <Hero />
-      </div>
-      {/* PROVISIONAL: siguiente sección (la escena de la frase ocurre aquí;
+      {/* Mientras corre la intro, todo lo de debajo es inerte (no se puede
+          tabular a enlaces que no se ven). */}
+      <div data-intro-inert>
+        <NavRule />
+        <div className={styles.hero} data-hero-pin>
+          <Hero />
+        </div>
+        {/* PROVISIONAL: siguiente sección (la escena de la frase ocurre aquí;
           incluye el tramo de la pausa). */}
-      <section aria-label="Contenido" className="h-[420svh]" />
-      <Scene />
+        <section aria-label="Contenido" className="h-[420svh]" />
+        <Scene />
+      </div>
     </main>
   )
 }
